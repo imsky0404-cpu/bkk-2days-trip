@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>曼谷自由行 Bangkok Travel Guide</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-gold: #f59e0b;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding-bottom: 70px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0284c7, #0f172a);
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #bae6fd;
+      margin-top: 4px;
+    }
+
+    .container {
+      padding: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* 飛行資訊卡片 */
+    .flight-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid #0284c7;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .flight-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--border-color);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .flight-tag {
+      background-color: var(--accent-gold);
+      color: #000;
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .flight-details {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    .flight-node {
+      flex: 1;
+    }
+
+    .flight-node .city {
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .flight-node .time {
+      font-size: 1rem;
+      color: var(--accent-color);
+    }
+
+    /* 行程時間軸 */
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+      border-left: 2px solid var(--border-color);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -26px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent-color);
+      box-shadow: 0 0 8px var(--accent-color);
+    }
+
+    .time-badge {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    .btn-map {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      background-color: rgba(56, 189, 248, 0.1);
+      color: var(--accent-color);
+      border: 1px solid var(--accent-color);
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .btn-map:active {
+      background-color: var(--accent-color);
+      color: #000;
+    }
+
+    /* 提醒與天氣 */
+    .info-section {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .info-title {
+      font-size: 1.1rem;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-list {
+      list-style: none;
+    }
+
+    .info-list li {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      padding-left: 18px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .info-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+
+    /* 底部導覽列 */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-sub);
+      font-size: 0.75rem;
+      text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 33.33%;
+    }
+
+    .nav-item.active {
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🇹🇭 曼谷自由行助理</h1>
+    <p>Bangkok Itinerary & Travel Assistant</p>
+  </header>
+
+  <div class="container">
+
+    <!-- DAY 1 -->
+    <div id="day1" class="tab-content active">
+      
+      <div class="flight-card">
+        <div class="flight-header">
+          <span>長榮航空 EVA Air</span>
+          <span class="flight-tag">BR201</span>
+        </div>
+        <div class="flight-details">
+          <div class="flight-node">
+            <div class="city">桃園 TPE</div>
+            <div class="time">10:20</div>
+          </div>
+          <div style="font-size: 1.2rem; color: var(--text-sub);">✈️</div>
+          <div class="flight-node">
+            <div class="city">曼谷 BKK</div>
+            <div class="time">13:05</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline">
+
+        <div class="timeline-item">
+          <div class="time-badge">14:05</div>
+          <div class="card">
+            <div class="card-title">機場快捷搭乘與轉乘</div>
+            <div class="card-desc">
+              1. 搭乘 Airport Rail Link (ARL) 至 <b>Makkasan 站</b><br>
+              2. 出站轉乘 MRT <b>Phetchaburi 站</b><br>
+              3. 搭乘 MRT 至 <b>Wat Mangkon 站</b>（龍蓮寺站）下車
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">15:30</div>
+          <div class="card">
+            <div class="card-title">ChaTraMue 手標泰奶</div>
+            <div class="card-desc">抵達唐人街，先來杯經典手標泰式奶茶消暑。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=451 Yaowarat Rd, Samphanthawong, Bangkok 10100泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">15:40</div>
+          <div class="card">
+            <div class="card-title">振成豐旅行社</div>
+            <div class="card-desc">辦理旅遊相關票券或換匯需求處理。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=466 468 Yaowarat Rd, Samphanthawong, Bangkok 10100泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">16:00</div>
+          <div class="card">
+            <div class="card-title">大華大酒店 (Check-in)</div>
+            <div class="card-desc">辦理入住手續、放置行李與稍作休息。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=215 Yaowarat Rd, Samphanthawong, Bangkok 10100泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">16:30</div>
+          <div class="card">
+            <div class="card-title">移動至市中心展覽區</div>
+            <div class="card-desc">
+              從 <b>MRT Wat Mangkon 站</b> 搭至 <b>Sukhumvit 站</b>，出站步行轉乘 <b>BTS Asok 站</b> 搭至 <b>Chit Lom 站</b>。
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">18:00</div>
+          <div class="card">
+            <div class="card-title">LV The Place 展覽</div>
+            <div class="card-desc">位於 Gaysorn Amarin 的經典時尚展覽空間。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=1st Floor, Gaysorn Amarin, Unit 2F-S01-A, Second Floor, 502 Phloen Chit Rd, Lumphini, Pathum Wan, Bangkok 10330泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">19:10</div>
+          <div class="card">
+            <div class="card-title">UNO Coffee</div>
+            <div class="card-desc">位於 Maneeya Center，展覽後的愜意咖啡小憩。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Maneeya Center, 518 Phloen Chit Rd, Lumphini, Pathum Wan, Bangkok 10330泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">19:20</div>
+          <div class="card">
+            <div class="card-title">Siam Pandan 斑蘭糕</div>
+            <div class="card-desc"> Siam Square 必吃的熱騰騰傳統泰式斑蘭點心。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Siam Square Soi 6, Pathum Wan, Bangkok 10330泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">19:30</div>
+          <div class="card">
+            <div class="card-title">朱拉隆功夜市 (Banthat Thong)</div>
+            <div class="card-desc">曼谷目前超熱門的美食一條街，享用在地晚餐與甜品。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=1471 Banthat Thong Rd, Wang Mai, Pathum Wan, Bangkok 10330泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">21:30</div>
+          <div class="card">
+            <div class="card-title">Big C Supercenter Ratchadamri</div>
+            <div class="card-desc">旗艦店大採購零食與伴手禮（營業至半夜，時間充裕）。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=97/11 Ratchadamri Rd, Lumphini, Pathum Wan, Bangkok 10330泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">23:30</div>
+          <div class="card">
+            <div class="card-title">陳億粿條</div>
+            <div class="card-desc">唐人街名店，來一碗熱騰騰胡椒風味米粉湯當宵夜。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=442 ซอย 9, Samphanthawong, Bangkok 10100泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">00:30</div>
+          <div class="card">
+            <div class="card-title">返回飯店休息</div>
+            <div class="card-desc">返回大華大酒店。</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DAY 2 -->
+    <div id="day2" class="tab-content">
+      <div class="timeline">
+
+        <div class="timeline-item">
+          <div class="time-badge">07:45</div>
+          <div class="card">
+            <div class="card-title">陳木盛咖啡</div>
+            <div class="card-desc">品嚐傳統泰式復古咖啡與吐司早餐。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=166 Thanon Santiphap, Pom Prap, Pom Prap Sattru Phai, Bangkok 10100泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">08:30</div>
+          <div class="card">
+            <div class="card-title">Trok Mor Morning Market 晨間市場</div>
+            <div class="card-desc">體驗當地傳統菜市場人文風情與平民小吃。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=PFXX+RMH, Ratchabophit Rd, Wat Ratchabophit, Phra Nakhon, Bangkok 10200泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">10:00</div>
+          <div class="card">
+            <div class="card-title">黃炳春魚丸</div>
+            <div class="card-desc">唐人街老字號，品嚐彈牙的手工魚丸麵/米粉。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=438 Yaowarat Rd, Samphanthawong, Bangkok 10100泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">10:30</div>
+          <div class="card">
+            <div class="card-title">Ratchawong 碼頭散策</div>
+            <div class="card-desc">漫步至碼頭感受昭披耶河畔風光與準備渡河。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Chakkrawat, Samphanthawong, Bangkok 10100泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">11:00</div>
+          <div class="card">
+            <div class="card-title">ICONSIAM 暹羅天地</div>
+            <div class="card-desc">曼谷指標性奢華購物中心，室內水上市場吹冷氣吃美食、購物。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=299 Charoen Nakhon Rd, Khlong Ton Sai, Khlong San, Bangkok 10600泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">13:00</div>
+          <div class="card">
+            <div class="card-title">After You Dessert Cafe (唐人街店)</div>
+            <div class="card-desc">享用超人氣泰奶雪花冰與吐司。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=9 Phadung Dao Rd, Samphanthawong, Bangkok 10100泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">13:40</div>
+          <div class="card">
+            <div class="card-title">嵩越路 Song Wat Road</div>
+            <div class="card-desc">曼谷目前最紅的文青復古街區，擁有多家咖啡廳與文創小店。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=1067 Song Wat Rd, Samphanthawong, Bangkok 10100泰國" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="time-badge">16:30</div>
+          <div class="card">
+            <div class="card-title">前往 Krung Thep Aphiwat 中央車站</div>
+            <div class="card-desc">(Bang Sue Grand Station) 準備接續長途鐵路或後續行程。</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Krung Thep Aphiwat Central Terminal" target="_blank" class="btn-map">📍 開啟導航</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 旅遊提醒與天氣 -->
+    <div id="info" class="tab-content">
+      
+      <div class="info-section">
+        <div class="info-title">☀️ 曼谷氣候與穿著建議</div>
+        <ul class="info-list">
+          <li><b>全年高溫：</b> 平均氣溫約 28°C - 35°C，戶外紫外線強，請務必攜帶防曬乳、墨鏡及遮陽傘。</li>
+          <li><b>室內強冷：</b> BTS、MRT 與百貨公司（如 ICONSIAM、Big C）冷氣非常強，建議隨身攜帶一件薄外套薄襯衫。</li>
+          <li><b>午後雷陣雨：</b> 若逢雨季，午後容易有短暫大雨，建議隨身攜帶輕便雨具。</li>
+        </ul>
+      </div>
+
+      <div class="info-section">
+        <div class="info-title">🚗 交通與移動小貼士</div>
+        <ul class="info-list">
+          <li><b>捷運系統：</b> BTS（高架）與 MRT（地下）票券不通用。若搭乘頻率高，MRT 可刷 Visa/MasterCard 感應進站。</li>
+          <li><b>叫車 App：</b> 建議手機預先下載 <b>Grab</b> 或 <b>Bolt</b>，避開計程車喊價（Bolt 通常較便宜，Grab 算車較快）。</li>
+          <li><b>塞車避雷：</b> 傍晚 17:00-19:30 為曼谷極度塞車時段，前往 Big C 或展覽區建議多利用捷運/地鐵。</li>
+        </ul>
+      </div>
+
+      <div class="info-section">
+        <div class="info-title">💡 實用提醒與注意事項</div>
+        <ul class="info-list">
+          <li><b>小費文化：</b> 泰國有小費習慣，按摩、飯店行李搬運等建議提供 20-50 泰銖小費（請勿給硬幣）。</li>
+          <li><b>泰銖現金：</b> 夜市與攤販（如朱拉隆功夜市、陳億粿條）大多只收現金，請準備足額百銖與二十銖鈔票。</li>
+          <li><b>緊急電話：</b> 泰國觀光警察專線 <b>1155</b>（有英文/中文服務）。</li>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+
+  <nav>
+    <button class="nav-item active" onclick="switchTab('day1', this)">
+      <span class="nav-icon">📅</span>
+      <span>Day 1</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('day2', this)">
+      <span class="nav-icon">📅</span>
+      <span>Day 2</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('info', this)">
+      <span class="nav-icon">☀️</span>
+      <span>提醒 & 天氣</span>
+    </button>
+  </nav>
+
+  <script>
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>
